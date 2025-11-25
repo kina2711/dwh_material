@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bản Thiết Kế Vạn Năng Của Mọi Database</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+/* 1. THE SETUP */
+
+* {
+  box-sizing: border-box;
+}
+
+/* Normalize margins for paragraphs to override browser defaults. */
+p {
+  margin: 0;
+  margin-bottom: 15px;
+}
+
+body {
+  background-color: #1e293b; /* Dark slate for outside */
+  display: grid;
+  gap: 20px;
+  grid-template-columns: 1fr;
+  margin: 0;
+  min-height: 100vh;
+  padding: 20px 0;
+  place-items: center;
+  font-family: 'Inter', sans-serif;
+}
+
+.slide-container {
+  align-items: center;
+  background-color: #0f172a; /* Deep Blueprint Blue */
+  background-image: 
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  height: 720px;
+  justify-content: center;
+  overflow: hidden;
+  padding: 60px;
+  position: relative;
+  width: 1280px;
+  color: #e2e8f0;
+}
+
+/* 1.1 BACKGROUND STYLING */
+
+.slide-container::before {
+  content: '';
+  height: 100%;
+  left: 0;
+  position: absolute;
+  top: 0;
+  width: 100%;
+  z-index: 0;
+  border: 4px solid #38bdf8; /* Blueprint Border */
+  pointer-events: none;
+  box-sizing: border-box;
+  margin: 10px;
+  width: calc(100% - 20px);
+  height: calc(100% - 20px);
+}
+
+.slide-container>* {
+  position: relative;
+  z-index: 1;
+}
+
+/* BRANDING WATERMARK STYLE - UPDATED */
+.branding-badge {
+    position: absolute;
+    bottom: 30px; /* Adjusted slightly up */
+    right: 35px;
+    text-align: right;
+    color: rgba(56, 189, 248, 0.7); /* Cyan with slightly more opacity */
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px; /* Increased from 13px */
+    font-weight: 700;
+    z-index: 100;
+    line-height: 1.6; /* Increased line spacing */
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    pointer-events: none;
+    border-right: 4px solid rgba(56, 189, 248, 0.7); /* Thicker border */
+    padding-right: 15px;
+}
+
+/* 2. CONSISTENT TYPOGRAPHY */
+
+/* Headings Font */
+
+.slide-container h1,
+.slide-container h2,
+.slide-container h3 {
+  color: #38bdf8; /* Cyan for headers */
+  font-weight: 800;
+  font-family: 'Inter', sans-serif;
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* Body Text Font */
+
+.slide-container p,
+.slide-container li,
+.slide-container .subtitle,
+.slide-container .number-label,
+.slide-container .legend li,
+.slide-container .chart-summary,
+.slide-container .bar .label,
+.slide-container th,
+.slide-container td,
+.slide-container .alternating-text-tile p,
+.slide-container .bleed-text-side p,
+.component,
+.flow-step-desc {
+  color: #cbd5e1; /* Light gray text */
+  font-family: 'JetBrains Mono', monospace; /* Monospace for technical feel */
+}
+
+/* Consistent Font Sizes */
+
+.slide-container h1 {
+  font-size: 60px;
+  margin-bottom: 20px;
+}
+
+.slide-container .slide-title {
+  /* This is an h2 */
+  font-size: 48px;
+  font-weight: 800;
+  margin-bottom: 40px;
+  text-align: left;
+  width: 100%;
+  border-bottom: 2px solid #38bdf8;
+  padding-bottom: 10px;
+}
+
+.slide-container h3 {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 15px;
+  color: #bae6fd;
+}
+
+/* Unified body text size */
+
+.slide-container p,
+.slide-container li,
+.slide-container .subtitle,
+.slide-container .legend li,
+.slide-container .chart-summary,
+.slide-container .bar .label,
+.slide-container th,
+.slide-container td,
+.slide-container .alternating-text-tile p,
+.slide-container .bleed-text-side p {
+  font-size: 20px;
+  line-height: 1.6;
+}
+
+.slide-container .subtitle {
+  font-weight: 400;
+  margin: 20px auto;
+  font-size: 24px;
+  color: #94a3b8;
+}
+
+.slide-container .content-area {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  justify-content: center;
+  width: 100%;
+}
+
+/* 3. LAYOUT DEFINITIONS */
+
+.title-layout {
+  text-align: center;
+  background: rgba(15, 23, 42, 0.8);
+  padding: 40px;
+  border-radius: 16px;
+  border: 1px solid #38bdf8;
+}
+
+.two-column {
+  align-items: flex-start;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 50px;
+  width: 100%;
+  height: 100%;
+}
+
+.two-column.tiled {
+  align-items: stretch;
+}
+
+.two-column.tiled>div {
+  background-color: rgba(30, 41, 59, 0.8);
+  border-radius: 4px;
+  border: 1px dashed #475569;
+  padding: 40px;
+  text-align: left;
+}
+
+.two-column.tiled h3 {
+  color: #7dd3fc;
+}
+
+.two-column ul {
+  list-style: none; /* Custom bullets */
+  margin: 0;
+  padding-left: 0;
+}
+
+.two-column li {
+  margin-bottom: 15px;
+  padding-left: 30px;
+  position: relative;
+}
+
+.two-column li::before {
+  content: '>';
+  position: absolute;
+  left: 0;
+  color: #38bdf8;
+  font-weight: bold;
+}
+
+.image-wrapper {
+  border-radius: 4px;
+  height: 400px;
+  max-width: 100%;
+  overflow: hidden;
+  width: 100%;
+  border: 2px solid #475569;
+  background: #fff; /* White background for diagram readability */
+  padding: 10px;
+}
+
+.image-wrapper img {
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain; /* Keep diagram aspect ratio */
+  width: 100%;
+}
+
+.tiled-content {
+  align-items: stretch;
+  display: flex;
+  gap: 30px;
+  justify-content: center;
+  width: 100%;
+}
+
+.tile {
+  align-items: flex-start;
+  background-color: rgba(30, 41, 59, 0.6);
+  border-radius: 4px;
+  border: 1px solid #334155;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  justify-content: flex-start;
+  padding: 30px;
+  text-align: left;
+}
+
+.tile .icon {
+  color: #38bdf8;
+  font-size: 40px;
+  margin-bottom: 20px;
+}
+
+/* Bleed Image Layout */
+.slide-container.bleed-image-layout {
+  align-items: start;
+  display: grid;
+  gap: 50px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 0;
+}
+
+.slide-container.bleed-image-layout>.content-container {
+  padding: 60px 0 60px 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+}
+
+.slide-container.bleed-image-layout>.image-container {
+  height: 100%;
+  overflow: hidden;
+  width: 100%;
+}
+
+.slide-container.bleed-image-layout img.bleed-image-side {
+  border-radius: 0;
+  display: block;
+  height: 100%;
+  max-height: 720px;
+  max-width: 100%;
+  object-fit: cover;
+  object-position: center;
+  width: 100%;
+  border-left: 4px solid #38bdf8;
+}
+
+.slide-container.bleed-image-layout .bleed-text-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.slide-container.bleed-image-layout .bleed-text-side p {
+  color: #cbd5e1;
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+/* Timeline Layout */
+.timeline-layout {
+  align-items: stretch;
+  display: flex;
+  height: stretch;
+  justify-content: space-between;
+  position: relative;
+  width: 100%;
+  margin-top: 40px;
+}
+
+.timeline-layout .timeline-line {
+  background-color: #334155;
+  height: 2px;
+  left: 0;
+  position: absolute;
+  top: 40px;
+  width: 100%;
+  z-index: 0;
+}
+
+.timeline-item {
+  position: relative;
+  text-align: center;
+  width: 18%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.timeline-item::before {
+  background-color: #0f172a;
+  border-radius: 50%;
+  border: 2px solid #38bdf8;
+  content: '';
+  height: 20px;
+  width: 20px;
+  z-index: 1;
+  margin-bottom: 20px;
+  margin-top: 30px;
+}
+
+.timeline-item h3 {
+  font-size: 20px;
+  color: #7dd3fc;
+  margin-bottom: 10px;
+}
+
+.timeline-item p {
+  font-size: 16px;
+  color: #94a3b8;
+}
+
+/* Full BG Image */
+.full-bg-image {
+  background-position: center;
+  background-size: cover;
+}
+
+.full-bg-image .content-overlay {
+  text-align: center;
+  background: rgba(15, 23, 42, 0.9);
+  padding: 40px;
+  border: 1px solid #38bdf8;
+  border-radius: 8px;
+}
+
+/* Q&A Layout */
+.qa-layout {
+  text-align: center;
+  width: 100%;
+  align-self: center;
+  border: 2px dashed #38bdf8;
+  padding: 60px;
+  border-radius: 16px;
+  background: rgba(30, 41, 59, 0.5);
+}
+
+.qa-layout h2 {
+  font-size: 80px;
+  margin-bottom: 20px;
+  color: #38bdf8;
+}
+
+
+/* CUSTOM DIAGRAM STYLES FOR SLIDE 10 - DETAILED FLOW */
+.detailed-flow-diagram {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 95%;
+    height: 100%;
+    margin: 0 auto;
+    gap: 15px;
+    font-size: 14px;
+    position: relative;
+}
+
+.engine-layer {
+    background: rgba(15, 23, 42, 0.95);
+    border: 2px solid #334155;
+    border-radius: 8px;
+    width: 100%;
+    padding: 10px 15px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.engine-title {
+    font-weight: 800;
+    color: #e2e8f0;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    font-size: 16px;
+}
+
+.flow-row {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 30px;
+    width: 100%;
+    position: relative;
+}
+
+.flow-step {
+    background: #1e293b;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 10px;
+    width: 220px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+}
+
+.step-badge {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #f59e0b; /* Orange */
+    color: #0f172a;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #0f172a;
+    z-index: 10;
+}
+
+.step-title {
+    font-weight: 700;
+    color: #f1f5f9;
+    margin-bottom: 4px;
+    display: block;
+    font-size: 15px;
+}
+
+.step-desc {
+    font-size: 11px;
+    color: #94a3b8;
+    line-height: 1.3;
+}
+
+/* Connectors */
+.flow-arrow-dashed {
+    position: absolute;
+    border: 2px dashed #f59e0b; /* Orange dashed line */
+    z-index: 0;
+    opacity: 0.7;
+}
+
+/* Layout Specifics */
+#query-processor .flow-step {
+    width: 200px;
+}
+
+#storage-engine .flow-step {
+    width: 180px;
+}
+
+/* User & Result Icons */
+.external-entity {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #38bdf8;
+    position: absolute;
+    font-size: 12px;
+    font-weight: bold;
+}
+#user-entity {
+    top: 50px;
+    left: -60px;
+}
+#result-entity {
+    bottom: 50px;
+    right: -60px;
+}
+
+    </style>
+</head>
+<body>
+
+<!-- Slide 1: Title Slide -->
+<div class="slide-container full-bg-image" id="slide1" style="background-image: url('http://googleusercontent.com/image_generation_content/0');">
+    <div class="branding-badge">Đặng Đạt Data Engineering<br>Tesseract - Big Data</div>
+    <div class="content-overlay">
+        <h1>Bản Thiết Kế Vạn Năng<br>Của Mọi Database</h1>
+        <p class="subtitle">Hiểu sâu kiến trúc DBMS - Học một lần, áp dụng mọi nơi</p>
+    </div>
+</div>
+
+<!-- Slide 2: Why this matters? -->
+<div class="slide-container" id="slide2">
+    <div class="branding-badge">Đặng Đạt Data Engineering<br>Tesseract - Big Data</div>
+    <h2 class="slide-title">Tại Sao Cần Hiểu "Bản Thiết Kế" Này?</h2>
+    <div class="content-area">
+        <div class="tiled-content">
+            <div class="tile">
+                <div class="icon"><i class="fa-solid fa-bolt"></i></div>
+                <h3>Học Nhanh Hơn</h3>
+                <p>Nắm vững nền tảng tổng quát giúp việc tiếp cận công nghệ mới (MySQL, Mongo, Redis) trở nên dễ dàng và nhanh chóng hơn.</p>
+            </div>
+            <div class="tile">
+                <div class="icon"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+                <h3>Tối Ưu Hoá</h3>
+                <p>Hiểu rõ cách database vận hành bên dưới để viết query hiệu quả và tinh chỉnh hệ thống tối ưu nhất.</p>
+            </div>
+            <div class="tile">
+                <div class="icon"><i class="fa-solid fa-sitemap"></i></div>
+                <h3>Thiết Kế Hệ Thống</h3>
+                <p>Có cơ sở vững chắc để lựa chọn đúng loại database và mô hình triển khai phù hợp cho từng bài toán cụ thể.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 3: The Metaphor -->
+<div class="slide-container" id="slide3">
+    <div class="branding-badge">Đặng Đạt Data Engineering<br>Tesseract - Big Data</div>
+    <h2 class="slide-title">Tổng Quan: Database Là Một Ngôi Nhà</h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div>
+                <h3>Khái Niệm Cốt Lõi</h3>
+                <ul>
+                    <li><strong>Database = Ngôi Nhà:</strong> Nơi chứa đựng tài sản quý giá nhất của bạn, đó chính là dữ liệu.</li>
+                    <li><strong>Kiến Trúc DBMS = Bản Thiết Kế:</strong> Kim chỉ nam để xây dựng, vận hành và bảo vệ ngôi nhà đó.</li>
+                    <li>Mọi database (dù là VinFast hay Mercedes) đều tuân theo một cấu trúc cơ bản chung.</li>
+                </ul>
+            </div>
+            <div>
+                <div class="image-wrapper"><img src="http://googleusercontent.com/image_collection/image_retrieval/9810139756564983446" alt="House blueprint schematic juxtaposed with technical structure"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 4: The Big 3 Layers -->
+<div class="slide-container" id="slide4">
+    <div class="branding-badge">Đặng Đạt Data Engineering<br>Tesseract - Big Data</div>
+    <h2 class="slide-title">Ba Tầng Kiến Trúc Chính (The Big 3)</h2>
+    <div class="content-area">
+        <div class="two-column tiled">
+            <div>
+                <h3>1. Query Processor</h3>
+                <p>"Người Gác Cổng" - Tiếp nhận và diễn giải mọi yêu cầu đi vào hệ thống.</p>
+                <hr style="border: 0; border-top: 1px dashed #475569; margin: 20px 0;">
+                <h3>2. Execution Engine</h3>
+                <p>"Người Quản Đốc" - Lập kế hoạch và điều phối công việc xây dựng/truy xuất.</p>
+            </div>
+            <div>
+                <h3>3. Storage Engine</h3>
+                <p>"Nền Móng & Nội Thất" - Nơi dữ liệu thực sự được cất giữ và bảo vệ.</p>
+                <ul>
+                    <li>Quản lý giao dịch (Transaction)</li>
+                    <li>Quản lý bộ nhớ đệm (Buffer)</li>
+                    <li>Cấu trúc lưu trữ (Index)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 5: Query Architecture Diagram -->
+<div class="slide-container" id="slide5">
+    <div class="branding-badge">Đặng Đạt Data Engineering<br>Tesseract - Big Data</div>
+    <h2 class="slide-title">Sơ Đồ Luồng Truy Vấn (Architecture Flow)</h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div>
+                <h3>Luồng Đi Của Dữ Liệu</h3>
+                <ul>
+                    <li><strong>1. Client:</strong> Người dùng gửi câu lệnh SQL (Truy vấn).</li>
+                    <li><strong>2. Query Processor:</strong> Phân tích cú pháp (Parser) và lập kế hoạch tối ưu (Optimizer) để tìm đường đi nhanh nhất.</li>
+                    <li><strong>3. Execution Engine:</strong> Nhận kế hoạch, thực thi và điều phối các thao tác (Local/Remote).</li>
+                    <li><strong>4. Storage Engine:</strong> Truy xuất dữ liệu từ bộ nhớ đệm (Buffer) hoặc đĩa cứng (Disk), đồng thời đảm bảo an toàn dữ liệu (Lock/Log).</li>
+                </ul>
+            </div>
+            <div>
+                <div class="image-wrapper" style="background-color: white;">
+                    <img src="http://googleusercontent.com/image_collection/image_retrieval/13831324585159541052" alt="Chi tiết sơ đồ kiến trúc DBMS: Kết nối giữa Query Processor, Execution Engine và Storage Engine">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 6: Layer 1 - Query Processor -->
+<div class="slide-container" id="slide6">
+    <div class="branding-badge">Đặng Đạt Data Engineering<br>Tesseract - Big Data</div>
+    <h2 class="slide-title">Tầng 1: Query Processor (Người Gác Cổng)</h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div>
+                <h3>Parser (Bộ Phân Tích)</h3>
+                <p>Kiểm tra xem "chìa khoá" (câu lệnh SQL) có hợp lệ không.</p>
+                <ul>
+                    <li>Kiểm tra lỗi cú pháp (Syntax Error).</li>
+                    <li>Nếu sai, từ chối ngay lập tức để tiết kiệm tài nguyên hệ thống.</li>
+                </ul>
+            </div>
+            <div>
+                <h3>Optimizer (Bộ Tối Ưu Hoá)</h3>
+                <p>Sau khi cửa mở, Optimizer sẽ tìm con đường ngắn nhất để lấy đồ vật.</p>
+                <ul>
+                    <li>Lập kế hoạch thực thi (Execution Plan).</li>
+                    <li>Quyết định dùng Index hay quét toàn bộ bảng (Full Scan)?</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 7: Layer 2 - Execution Engine -->
+<div class="slide-container bleed-image-layout" id="slide7">
+    <div class="branding-badge">Đặng Đạt Data Engineering<br>Tesseract - Big Data</div>
+    <div class="content-container">
+        <h2 class="slide-title">Tầng 2: Execution Engine</h2>
+        <div class="bleed-text-side">
+            <h3>Local vs. Remote Execution</h3>
+            <p><strong>Local Execution (Centralized):</strong> Thực thi tại chỗ trên một server duy nhất. Giống như xây một ngôi nhà độc lập.</p>
+            <p><strong>Remote Execution (Distributed):</strong> Phân tán nhiệm vụ cho nhiều node con trong một cụm (Cluster). Giống như quy hoạch một khu đô thị, nhiệm vụ được chia nhỏ.</p>
+            <p>Đây là sự khác biệt chính giữa các hệ thống truyền thống và hệ thống Big Data phân tán.</p>
+        </div>
+    </div>
+    <div class="image-container">
+        <img class="bleed-image-side" src="http://googleusercontent.com/image_collection/image_retrieval/14003189122418558735" alt="Server cluster network diagram demonstrating distributed systems">
+    </div>
+</div>
+
+<!-- Slide 8: Layer 3 - Storage Engine (Safety) -->
+<div class="slide-container" id="slide8">
+    <div class="branding-badge">Đặng Đạt Data Engineering<br>Tesseract - Big Data</div>
+    <h2 class="slide-title">Tầng 3: Storage Engine (An Toàn Dữ Liệu)</h2>
+    <div class="content-area">
+        <div class="two-column tiled">
+            <div>
+                <div class="icon"><i class="fa-solid fa-shield-halved"></i></div>
+                <h3>Transaction Manager</h3>
+                <p>Đảm bảo tính toàn vẹn của giao dịch (ACID).</p>
+                <p>Mọi thao tác phải thành công trọn vẹn hoặc thất bại hoàn toàn, không có trạng thái lửng lơ.</p>
+            </div>
+            <div>
+                <div class="icon"><i class="fa-solid fa-lock"></i></div>
+                <h3>Lock Manager</h3>
+                <p>Quản lý xung đột dữ liệu.</p>
+                <p>"Khi tôi đang sửa, không ai được vào". Cơ chế khóa giúp ngăn chặn tình trạng tranh chấp dữ liệu (Race Condition) khi nhiều người cùng truy cập.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 9: Layer 3 - Storage Engine (Speed) -->
+<div class="slide-container" id="slide9">
+    <div class="branding-badge">Đặng Đạt Data Engineering<br>Tesseract - Big Data</div>
+    <h2 class="slide-title">Tầng 3: Storage Engine (Tăng Tốc)</h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div>
+                <h3>Buffer Manager (Bộ Nhớ Đệm)</h3>
+                <p>Khu vực làm việc tốc độ cao trên RAM. Giảm thiểu việc đọc/ghi trực tiếp xuống ổ cứng vốn rất chậm chạp.</p>
+                <h3>Access Method (Index)</h3>
+                <p>Hệ thống tủ hồ sơ thông minh. Thay vì lục tung cả kho (Full Scan), hệ thống dùng mục lục (Index) để đi thẳng đến nơi chứa dữ liệu.</p>
+                <p>Cấu trúc phổ biến nhất là <strong>B-Tree</strong>.</p>
+            </div>
+            <div>
+                <div class="image-wrapper"><img src="http://googleusercontent.com/image_collection/image_retrieval/15170484781619451485" alt="Database B-Tree index diagram visualization"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 10: CUSTOM DIAGRAM - DETAILED -->
+<div class="slide-container" id="slide10">
+    <div class="branding-badge">Đặng Đạt Data Engineering<br>Tesseract - Big Data</div>
+    <h2 class="slide-title">Chi Tiết: Hành Trình Của Một Câu Query</h2>
+    
+    <div class="content-area">
+        <div class="detailed-flow-diagram">
+            
+            <!-- User Entity -->
+            <div class="external-entity" id="user-entity">
+                <i class="fa-solid fa-user-gear" style="font-size: 30px; margin-bottom: 5px;"></i>
+                Client (SQL)
+            </div>
+
+            <!-- Layer 1: Query Processor -->
+            <div class="engine-layer" id="query-processor">
+                <div class="engine-title">Query Processor</div>
+                <div class="flow-row">
+                    <div class="flow-step">
+                        <div class="step-badge">1</div>
+                        <span class="step-title">Parser</span>
+                        <span class="step-desc">Kiểm tra lỗi cú pháp, chuẩn hoá câu lệnh.</span>
+                    </div>
+                    <div class="flow-step" style="margin-left: 40px;"> <!-- Margin for arrow space -->
+                        <div class="step-badge">2</div>
+                        <span class="step-title">Optimizer</span>
+                        <span class="step-desc">Tìm kiếm con đường thực thi nhanh nhất (Index/Scan).</span>
+                    </div>
+                     <!-- Arrow 1 -> 2 -->
+                    <div style="position:absolute; top: 50%; left: 38%; width: 40px; border-top: 2px dashed #f59e0b;"></div>
+                </div>
+            </div>
+
+            <!-- Arrow Down to Execution -->
+            <div style="height: 20px; border-left: 2px dashed #f59e0b;"></div>
+
+            <!-- Layer 2: Execution Engine -->
+            <div class="engine-layer" id="execution-engine">
+                <div class="engine-title">Execution Engine</div>
+                <div class="flow-row">
+                    <div class="flow-step">
+                        <i class="fa-solid fa-server" style="color: #38bdf8; margin-bottom: 5px;"></i>
+                        <span class="step-title">Local Execution</span>
+                        <span class="step-desc">Xử lý trực tiếp tại node trung tâm.</span>
+                    </div>
+                    <div class="flow-step">
+                        <i class="fa-solid fa-network-wired" style="color: #38bdf8; margin-bottom: 5px;"></i>
+                        <span class="step-title">Remote Execution</span>
+                        <span class="step-desc">Phân tán nhiệm vụ cho các node con.</span>
+                    </div>
+                </div>
+            </div>
+
+             <!-- Arrow Down to Storage -->
+             <div style="height: 20px; border-left: 2px dashed #f59e0b;"></div>
+
+            <!-- Layer 3: Storage Engine -->
+            <div class="engine-layer" id="storage-engine">
+                <div class="engine-title">Storage Engine</div>
+                <div class="flow-row" style="gap: 10px;">
+                    <div class="flow-step">
+                        <div class="step-badge">3</div>
+                        <span class="step-title">Transaction Mgr</span>
+                        <span class="step-desc">Đảm bảo toàn vẹn, an toàn dữ liệu (ACID).</span>
+                    </div>
+                     <!-- Arrow -->
+                     <div style="align-self:center; width: 10px; border-top: 2px dashed #f59e0b;"></div>
+                    <div class="flow-step">
+                        <div class="step-badge">4</div>
+                        <span class="step-title">Lock Mgr</span>
+                        <span class="step-desc">Quản lý xung đột truy cập đồng thời.</span>
+                    </div>
+                    <!-- Arrow -->
+                    <div style="align-self:center; width: 10px; border-top: 2px dashed #f59e0b;"></div>
+                    <div class="flow-step">
+                        <div class="step-badge">5</div>
+                        <span class="step-title">Buffer Mgr</span>
+                        <span class="step-desc">Đọc dữ liệu từ bộ đệm (RAM) tốc độ cao.</span>
+                    </div>
+                    <!-- Arrow -->
+                    <div style="align-self:center; width: 10px; border-top: 2px dashed #f59e0b;"></div>
+                    <div class="flow-step">
+                        <div class="step-badge">6</div>
+                        <span class="step-title">Access Method</span>
+                        <span class="step-desc">Dùng Index hoặc quét ổ đĩa để tìm bản ghi.</span>
+                    </div>
+                </div>
+            </div>
+
+             <!-- Result Entity -->
+             <div class="external-entity" id="result-entity">
+                <i class="fa-solid fa-table-list" style="font-size: 30px; margin-bottom: 5px;"></i>
+                Kết quả
+            </div>
+            <!-- Arrow Out -->
+            <div style="position: absolute; bottom: 50px; right: 0; width: 40px; border-top: 2px dashed #f59e0b;"></div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Slide 11: RDBMS vs NoSQL -->
+<div class="slide-container" id="slide11">
+    <div class="branding-badge">Đặng Đạt Data Engineering<br>Tesseract - Big Data</div>
+    <h2 class="slide-title">Phân Loại: RDBMS vs NoSQL</h2>
+    <div class="content-area">
+        <div class="two-column tiled">
+            <div>
+                <h3>RDBMS (Quan Hệ)</h3>
+                <p><strong>Ví dụ:</strong> MySQL, PostgreSQL</p>
+                <p><strong>Cấu trúc:</strong> Chặt chẽ như toà nhà văn phòng (Bảng, Hàng, Cột).</p>
+                <p><strong>Triết lý:</strong> Ưu tiên tính nhất quán (ACID).</p>
+            </div>
+            <div>
+                <h3>NoSQL (Phi Quan Hệ)</h3>
+                <p><strong>Ví dụ:</strong> MongoDB, Cassandra</p>
+                <p><strong>Cấu trúc:</strong> Linh hoạt như căn hộ Studio (Document, Key-Value).</p>
+                <p><strong>Triết lý:</strong> Ưu tiên tính linh hoạt và mở rộng (BASE).</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 12: Storage Types -->
+<div class="slide-container" id="slide12">
+    <div class="branding-badge">Đặng Đạt Data Engineering<br>Tesseract - Big Data</div>
+    <h2 class="slide-title">Vật Liệu: Disk-based vs In-memory</h2>
+    <div class="content-area">
+        <div class="two-column">
+            <div>
+                <div class="image-wrapper"><img src="http://googleusercontent.com/image_collection/image_retrieval/14189818755691697956" alt="Comparison between RAM and Hard Drive storage"></div>
+            </div>
+            <div>
+                <h3>Disk-based (Lưu trên đĩa)</h3>
+                <p><strong>Đại diện:</strong> MySQL, Postgres.</p>
+                <p>Bền vững, dung lượng lớn nhưng tốc độ chậm hơn do giới hạn vật lý của ổ đĩa.</p>
+                <h3>In-memory (Lưu trên RAM)</h3>
+                <p><strong>Đại diện:</strong> Redis, Memcached.</p>
+                <p>Tốc độ cực nhanh (xử lý trên RAM), nhưng dữ liệu có thể bị mất khi mất điện nếu không có cơ chế sao lưu.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Slide 13: Conclusion -->
+<div class="slide-container" id="slide13">
+    <div class="branding-badge">Đặng Đạt Data Engineering<br>Tesseract - Big Data</div>
+    <div class="qa-layout">
+        <h2>Tổng Kết</h2>
+        <p>Hiểu bản thiết kế này là chìa khóa để làm chủ mọi hệ thống cơ sở dữ liệu.</p>
+        <div style="margin-top: 40px; color: #94a3b8;">
+            <i class="fa-solid fa-code" style="margin-right: 10px;"></i>
+            Học một lần, áp dụng mọi nơi.
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
